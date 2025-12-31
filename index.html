@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Что? Где? Когда?</title>
+    <link rel="stylesheet" href="css/game-style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="loading-screen" v-if="false">
+            <div>
+                <h2>⏳ Загрузка...</h2>
+                <p>Пожалуйста, подождите</p>
+            </div>
+        </div>
+        <div class="game-container">
+            <h1 class="game-title">Что? Где? Когда?</h1>
+
+            <!-- Счетчик -->
+            <div class="scoreboard">
+                <div class="score-section">
+                    <div class="team-label">Знатоки</div>
+                    <div class="score" @click="incrementScore('experts')" title="Кликните для увеличения">
+                        {{ scores.experts }}
+                    </div>
+                </div>
+
+                <div class="score-divider">:</div>
+
+                <div class="score-section">
+                    <div class="team-label">Телезрители</div>
+                    <div class="score" @click="incrementScore('viewers')" title="Кликните для увеличения">
+                        {{ scores.viewers }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопки управления -->
+            <div class="controls">
+                <button @click="playGong" class="btn btn-gong">
+                    🔔 Гонг
+                </button>
+                <button @click="playMeeting" class="btn btn-meeting">
+                    📢 Meeting
+                </button>
+                <button @click="playPause" class="btn btn-pause">
+                    ⏸️ Пауза
+                </button>
+                <button @click="playBlackBox" class="btn btn-blackbox">
+                    📦 Черный ящик
+                </button>
+                <button @click="toggleSpinner" class="btn btn-spinner" :disabled="isSpinning">
+                    {{ isSpinning ? 'Волчок крутится...' : '🎯 Запустить волчок' }}
+                </button>
+                <button @click="resetScores" class="btn btn-reset">
+                    🔄 Сбросить счет
+                </button>
+            </div>
+
+            <!-- Волчок -->
+            <div class="spinner-container" v-show="showSpinner">
+                <div class="spinner-overlay">
+                    <div class="spinner-content">
+                        <div class="spinner" :class="{ spinning: isSpinning }">
+                            <div class="spinner-arrow">➤</div>
+                            <div class="spinner-sectors">
+                                <div v-for="n in 13" :key="n" class="sector"
+                                     :style="{ transform: `rotate(${(n-1) * 27.69}deg)` }">
+                                    <span class="sector-number">{{ n }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timer" v-if="isSpinning">
+                            {{ formatTime(timeRemaining) }}
+                        </div>
+                        <div class="selected-sector" v-if="!isSpinning && selectedSector">
+                            Выпал сектор: {{ selectedSector }}
+                        </div>
+                        <button @click="closeSpinner" class="btn btn-close" v-if="!isSpinning">
+                            Закрыть
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Таймер раунда -->
+            <div class="round-timer" v-if="roundTimerActive">
+                <div class="timer-label">Время на обсуждение:</div>
+                <div class="timer-display" :class="{ warning: roundTime < 20 }">
+                    {{ formatTime(roundTime) }}
+                </div>
+                <div class="timer-controls">
+                    <button @click="startRoundTimer" class="btn btn-small">Старт (60 сек)</button>
+                    <button @click="pauseRoundTimer" class="btn btn-small">Пауза</button>
+                    <button @click="stopRoundTimer" class="btn btn-small">Стоп</button>
+                </div>
+            </div>
+
+            <!-- Кнопка таймера -->
+            <button @click="toggleRoundTimer" class="btn btn-timer">
+                {{ roundTimerActive ? '⏰ Скрыть таймер' : '⏰ Показать таймер' }}
+            </button>
+
+            <!-- История раундов -->
+            <div class="history" v-if="history.length > 0">
+                <h3>История раундов:</h3>
+                <div class="history-items">
+                    <div v-for="(item, index) in history" :key="index" class="history-item">
+                        <span class="round-number">Раунд {{ index + 1 }}:</span>
+                        <span :class="item.winner === 'experts' ? 'winner-experts' : 'winner-viewers'">
+                            {{ item.winner === 'experts' ? 'Знатоки' : 'Телезрители' }}
+                        </span>
+                        <span class="round-score">{{ item.score }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
+

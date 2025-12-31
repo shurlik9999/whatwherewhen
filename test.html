@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест загрузки - Что? Где? Когда?</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .success {
+            border-left: 4px solid #4CAF50;
+        }
+        .error {
+            border-left: 4px solid #f44336;
+        }
+        .status {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Диагностика загрузки приложения</h1>
+
+    <div id="test-container"></div>
+
+    <div style="text-align: center; margin-top: 30px;">
+        <button class="btn" onclick="location.href='index.html'">Перейти к игре</button>
+        <button class="btn" onclick="location.reload()">Обновить тесты</button>
+    </div>
+
+    <script>
+        const tests = [];
+
+        function addTest(name, status, details) {
+            tests.push({ name, status, details });
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const container = document.getElementById('test-container');
+            container.innerHTML = tests.map(test => `
+                <div class="test-item ${test.status ? 'success' : 'error'}">
+                    <div class="status">
+                        ${test.status ? '✅' : '❌'} ${test.name}
+                    </div>
+                    <div>${test.details}</div>
+                </div>
+            `).join('');
+        }
+
+        // Тест 1: Проверка JavaScript
+        addTest(
+            'JavaScript',
+            true,
+            'JavaScript включен и работает'
+        );
+
+        // Тест 2: Проверка ES6
+        try {
+            eval('const test = () => {}');
+            addTest(
+                'ES6 поддержка',
+                true,
+                'Браузер поддерживает современный JavaScript'
+            );
+        } catch(e) {
+            addTest(
+                'ES6 поддержка',
+                false,
+                'Браузер не поддерживает ES6. Обновите браузер!'
+            );
+        }
+
+        // Тест 3: Проверка Vue.js
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js';
+        script.onload = function() {
+            if (typeof Vue !== 'undefined') {
+                addTest(
+                    'Vue.js загрузка (CDN 1)',
+                    true,
+                    'Vue.js успешно загружен с cdn.jsdelivr.net'
+                );
+
+                // Тест создания приложения
+                try {
+                    const { createApp } = Vue;
+                    const app = createApp({
+                        data() {
+                            return { test: true }
+                        }
+                    });
+                    addTest(
+                        'Vue.js функциональность',
+                        true,
+                        'Vue.js работает корректно'
+                    );
+                } catch(e) {
+                    addTest(
+                        'Vue.js функциональность',
+                        false,
+                        'Ошибка: ' + e.message
+                    );
+                }
+            } else {
+                addTest(
+                    'Vue.js загрузка (CDN 1)',
+                    false,
+                    'Vue.js не загрузился. Проверьте интернет-соединение!'
+                );
+            }
+        };
+        script.onerror = function() {
+            addTest(
+                'Vue.js загрузка (CDN 1)',
+                false,
+                'Не удалось загрузить Vue.js с cdn.jsdelivr.net'
+            );
+
+            // Пробуем альтернативный CDN
+            const script2 = document.createElement('script');
+            script2.src = 'https://unpkg.com/vue@3/dist/vue.global.js';
+            script2.onload = function() {
+                if (typeof Vue !== 'undefined') {
+                    addTest(
+                        'Vue.js загрузка (CDN 2)',
+                        true,
+                        'Vue.js загружен с unpkg.com (резервный источник)'
+                    );
+                } else {
+                    addTest(
+                        'Vue.js загрузка (CDN 2)',
+                        false,
+                        'Vue.js не загрузился и с резервного CDN'
+                    );
+                }
+            };
+            script2.onerror = function() {
+                addTest(
+                    'Vue.js загрузка (CDN 2)',
+                    false,
+                    'Резервный CDN также недоступен. Нет подключения к интернету или блокировка.'
+                );
+            };
+            document.head.appendChild(script2);
+        };
+        document.head.appendChild(script);
+
+        // Тест 4: Информация о браузере
+        addTest(
+            'Браузер',
+            true,
+            `${navigator.userAgent.match(/Chrome|Safari|Firefox|Edge/) || 'Неизвестный'}`
+        );
+
+        // Тест 5: Размер экрана
+        addTest(
+            'Экран',
+            true,
+            `${window.innerWidth}x${window.innerHeight} пикселей`
+        );
+
+        // Тест 6: Проверка Audio API
+        try {
+            const audio = new Audio();
+            addTest(
+                'Audio API',
+                true,
+                'Поддержка воспроизведения аудио есть'
+            );
+        } catch(e) {
+            addTest(
+                'Audio API',
+                false,
+                'Аудио может не работать'
+            );
+        }
+
+        // Тест 7: Проверка LocalStorage
+        try {
+            localStorage.setItem('test', '1');
+            localStorage.removeItem('test');
+            addTest(
+                'LocalStorage',
+                true,
+                'LocalStorage доступен'
+            );
+        } catch(e) {
+            addTest(
+                'LocalStorage',
+                false,
+                'LocalStorage недоступен (может быть в приватном режиме)'
+            );
+        }
+
+        // Тест 8: Проверка сетевого подключения
+        if (navigator.onLine) {
+            addTest(
+                'Интернет-соединение',
+                true,
+                'Устройство подключено к интернету'
+            );
+        } else {
+            addTest(
+                'Интернет-соединение',
+                false,
+                'Нет подключения к интернету!'
+            );
+        }
+    </script>
+</body>
+</html>
+
